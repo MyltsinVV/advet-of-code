@@ -10,9 +10,9 @@ import (
 
 func main() {
 	arr := readInput("data.txt")
-	gird := getGrid(arr)
-	fmt.Println("Part 1:", part1(gird))
-	fmt.Println("Part 2:", part2(arr))
+	grid := getGrid(arr)
+	fmt.Println("Part 1:", part1(grid))
+	fmt.Println("Part 2:", part2(grid, [2]int{47, 30}, [2]int{29, 59}, [2]int{56, 35}, 2026))
 }
 
 func getGrid(arr []string) [][]int {
@@ -119,6 +119,35 @@ func part1(grid [][]int) int {
 	return grid[n / 2][n / 2]
 }
 
-func part2(arr []string) int {
-	return 0
+func part2(grid [][]int, p1, p2, p3 [2]int, target int) string {
+	n := len(grid)
+	pos := map[int][2]int{}
+	for i := range n {
+		for j := range n {
+			pos[grid[i][j]] = [2]int{i, j}
+		}
+	}
+
+	// сдвиги в сетке относительно лампы 1
+	r1, c1 := pos[1][0], pos[1][1]
+	dr2, dc2 := pos[2][0]-r1, pos[2][1]-c1
+	dr3, dc3 := pos[3][0]-r1, pos[3][1]-c1
+
+	// сдвиги на плоскости относительно лампы 1
+	X2, Y2 := p2[0]-p1[0], p2[1]-p1[1]
+	X3, Y3 := p3[0]-p1[0], p3[1]-p1[1]
+
+	// «шаг вниз» (ux, uy) и «шаг вправо» (vx, vy)
+	det := dr2*dc3 - dr3*dc2
+	ux := (X2*dc3 - X3*dc2) / det
+	vx := (dr2*X3 - dr3*X2) / det
+	uy := (Y2*dc3 - Y3*dc2) / det
+	vy := (dr2*Y3 - dr3*Y2) / det
+
+	// шагаем от лампы 1 до нужной
+	rt, ct := pos[target][0]-r1, pos[target][1]-c1
+	x := p1[0] + rt*ux + ct*vx
+	y := p1[1] + rt*uy + ct*vy
+
+	return fmt.Sprintf("%d,%d", x, y)
 }
